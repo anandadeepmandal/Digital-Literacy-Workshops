@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Literacy Workshops: Community Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            gap: 2rem;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .header-left {
+            max-width: 900px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        .collab-text {
+            font-size: 0.95rem;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+            opacity: 0.9;
+            flex-wrap: wrap;
+        }
+
+        .meta-badge {
+            background: rgba(255,255,255,0.12);
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-right {
+            text-align: right;
+            min-width: 240px;
+        }
+
+        .funding-badge {
+            background: rgba(15,23,42,0.35);
+            border-radius: 12px;
+            padding: 0.9rem 1.1rem;
+            border: 1px solid rgba(248,250,252,0.25);
+            font-size: 0.85rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+        }
+
+        .funding-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.8;
+            margin-bottom: 0.25rem;
+        }
+
+        .funding-text {
+            font-weight: 600;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .nav-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            padding: 0 2rem;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: #1e40af;
+            background: #f1f5f9;
+        }
+
+        .nav-tab.active {
+            color: #1e40af;
+            border-bottom-color: #1e40af;
+            background: #eff6ff;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.9rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .card-subtitle {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+        /* KPI Metrics */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 4px solid #3b82f6;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .kpi-card.success { border-left-color: #10b981; }
+        .kpi-card.warning { border-left-color: #f59e0b; }
+        .kpi-card.info { border-left-color: #3b82f6; }
+        .kpi-card.alert { border-left-color: #ef4444; }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.35rem;
+        }
+
+        .kpi-subtitle {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+            }
+
+            .header-right {
+                text-align: left;
+            }
+        }
+
+        /* Alert Boxes */
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+
+        /* Tag / badge */
+        .method-badge {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        /* Lists */
+        .pill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .pill {
+            background: #eff6ff;
+            color: #1e40af;
+            border-radius: 999px;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .workshop-section {
+            margin-bottom: 1.2rem;
+        }
+
+        .workshop-title {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+        }
+
+        .workshop-subtitle {
+            font-size: 0.85rem;
+            color: #475569;
+            margin-bottom: 0.4rem;
+        }
+
+        .workshop-list {
+            margin-left: 1.25rem;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        .workshop-list li {
+            margin-bottom: 0.25rem;
+        }
+
+        /* Footnote */
+        .footnote {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Contact card */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .contact-item {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            border-left: 4px solid #3b82f6;
+            font-size: 0.9rem;
+        }
+
+        .contact-name {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.15rem;
+        }
+
+        .contact-role {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 0.35rem;
+        }
+
+        .contact-email a {
+            color: #1e40af;
+            text-decoration: none;
+        }
+
+        .contact-email a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1>Digital Literacy Workshops: Community Dashboard</h1>
+                <div class="subtitle">
+                    Digital Literacy Activities for the Community &mdash; University of Birmingham<br>
+                    <span class="collab-text">In collaboration with West Midlands Combined Authority (WMCA)</span>
+                </div>
+                <div class="header-meta">
+                    <div class="meta-badge">📲 Everyday digital life & communication</div>
+                    <div class="meta-badge">🏥 NHS, Council & public services online</div>
+                    <div class="meta-badge">💷 Digital finance & scam awareness</div>
+                    <div class="meta-badge">👵👦 Intergenerational & retired-friendly</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="funding-badge">
+                    <div class="funding-label">Funded by</div>
+                    <div class="funding-text">
+                        Public Engagement Fund,<br>
+                        University of Birmingham
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <div class="nav-container">
+            <button class="nav-tab active" onclick="switchTab('overview')">Overview</button>
+            <button class="nav-tab" onclick="switchTab('getting-started')">Getting Started</button>
+            <button class="nav-tab" onclick="switchTab('health-services')">NHS & Public Services</button>
+            <button class="nav-tab" onclick="switchTab('digital-finance')">Digital Finance</button>
+            <button class="nav-tab" onclick="switchTab('everyday-digital')">Everyday Digital Life</button>
+            <button class="nav-tab" onclick="switchTab('safety-security')">Safety & Privacy</button>
+            <button class="nav-tab" onclick="switchTab('work-learning')">Work & Learning</button>
+            <button class="nav-tab" onclick="switchTab('retired-participants')">Retired Participants</button>
+            <button class="nav-tab" onclick="switchTab('contacts')">Contact & Practicalities</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- OVERVIEW TAB -->
+        <div id="overview" class="tab-content active">
+            <div class="alert alert-info" style="margin-bottom: 1.5rem;">
+                <div>
+                    <strong>🎯 Purpose:</strong> A flexible toolkit of digital literacy workshops helping community members
+                    confidently use everyday technologies &mdash; from NHS and council services to online banking,
+                    messaging, learning and digital hobbies.
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card info">
+                    <div class="kpi-label">Core Thematic Areas</div>
+                    <div class="kpi-value">7</div>
+                    <div class="kpi-subtitle">From confidence-building to work & study support</div>
+                </div>
+                <div class="kpi-card success">
+                    <div class="kpi-label">Example Activities</div>
+                    <div class="kpi-value">20+</div>
+                    <div class="kpi-subtitle">Drop-in helpdesks, structured classes & guided sessions</div>
+                </div>
+                <div class="kpi-card warning">
+                    <div class="kpi-label">Key Audiences</div>
+                    <div class="kpi-value">All ages</div>
+                    <div class="kpi-subtitle">Retired adults, job-seekers, families & young people</div>
+                </div>
+                <div class="kpi-card info">
+                    <div class="kpi-label">Delivery Modes</div>
+                    <div class="kpi-value">Hybrid</div>
+                    <div class="kpi-subtitle">Drop-in, small groups, 1-to-1 “digital buddy” support</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">How to Use This Dashboard</div>
+                        <div class="card-subtitle">
+                            Navigate the tabs to explore workshop ideas aligned to different needs and confidence levels.
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; gap: 1.25rem;">
+                    <div>
+                        <span class="method-badge">For Community Partners</span>
+                        <span class="method-badge">For Libraries & Hubs</span>
+                        <span class="method-badge">For Health & Social Care Teams</span>
+                    </div>
+                    <div style="font-size: 0.95rem; color: #475569;">
+                        • <strong>Plan a programme:</strong> mix “Getting Started” drop-ins with themed sessions on NHS, money,
+                        safety and communication.<br>
+                        • <strong>Tailor to your audience:</strong> retired-focused activities, intergenerational buddy schemes,
+                        or employability-focused workshops.<br>
+                        • <strong>Build confidence over time:</strong> start with basic device skills, then move towards
+                        online services, payments, and critical thinking about scams and misinformation.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GETTING STARTED TAB -->
+        <div id="getting-started" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">1. Getting Started & Confidence-Building</div>
+                        <div class="card-subtitle">Low-pressure, hands-on support for people who feel nervous about technology.</div>
+                    </div>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Drop-In “Digital Helpdesk”</div>
+                    <div class="workshop-subtitle">
+                        2-hour informal session with volunteers at tables; people bring their own phone, tablet or laptop and questions.
+                    </div>
+                    <ul class="workshop-list">
+                        <li>Installing apps and managing updates.</li>
+                        <li>Resetting passwords and basic security tips.</li>
+                        <li>Connecting to Wi-Fi and checking basic settings.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">“Bring Your Own Device” Basics Class</div>
+                    <div class="workshop-subtitle">
+                        Structured class with people grouped by device type (Android, iOS, laptops).
+                    </div>
+                    <ul class="workshop-list">
+                        <li>Using the Apple App Store / Google Play Store.</li>
+                        <li>Updating apps safely and managing permissions.</li>
+                        <li>Managing storage, battery life and notifications.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Digital Skills Buddy Scheme</div>
+                    <div class="workshop-subtitle">
+                        Pair young adults with older adults/retirees for 1-to-1 digital support.
+                    </div>
+                    <ul class="workshop-list">
+                        <li>1-hour sessions based on the older person’s goals.</li>
+                        <li>Examples: learning WhatsApp, NHS App, online banking, or video calling.</li>
+                        <li>Encourages intergenerational connection and confidence-building.</li>
+                    </ul>
+                </div>
+
+                <div class="footnote">
+                    These sessions are ideal starting points before moving participants into more focused themed workshops.
+                </div>
+            </div>
+        </div>
+
+        <!-- HEALTH & PUBLIC SERVICES TAB -->
+        <div id="health-services" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">2. Health & Public Services (NHS, Council, HMRC)</div>
+                        <div class="card-subtitle">Supporting people to access essential public services safely and independently.</div>
+                    </div>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">“Navigating the NHS Digitally” Workshop</div>
+                    <div class="workshop-subtitle">
+                        Step-by-step tour of the NHS App and key online health tools.
+                    </div>
+                    <ul class="workshop-list">
+                        <li>Logging in securely and understanding verification.</li>
+                        <li>Viewing GP records, repeat prescriptions and appointments.</li>
+                        <li>Using the NHS website for reliable health information.</li>
+                        <li>Providing a simple printed step-by-step handout to take home.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">“Staying On Top of Taxes & Benefits Online” (HMRC Focus)</div>
+                    <div class="workshop-subtitle">
+                        Practical overview of HMRC’s online services.
+                    </div>
+                    <ul class="workshop-list">
+                        <li>Creating and accessing a Government Gateway account.</li>
+                        <li>Viewing tax codes, payslips and National Insurance records.</li>
+                        <li>Basic introduction to self-assessment pages and where to find official guidance.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Local Council & Public Services Online</div>
+                    <div class="workshop-subtitle">
+                        Everyday tasks that can be done on council and library websites.
+                    </div>
+                    <ul class="workshop-list">
+                        <li>Reporting issues such as bins, potholes and fly-tipping online.</li>
+                        <li>Applying and paying for parking permits.</li>
+                        <li>Accessing libraries: e-books, audiobooks and online newspapers.</li>
+                    </ul>
+                </div>
+
+                <div class="footnote">
+                    Many participants benefit from pairing these sessions with confidence-building support from the “Getting Started” tab.
+                </div>
+            </div>
+        </div>
+
+        <!-- DIGITAL FINANCE TAB -->
+        <div id="digital-finance" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">3. Digital Finance & Everyday Money Management</div>
+                        <div class="card-subtitle">Building confidence with banking apps, payments, budgeting and scam awareness.</div>
+                    </div>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">“Banking Apps 101”</div>
+                    <div class="workshop-subtitle">
+                        A gentle introduction to mobile and online banking.
+                    </div>
+                    <ul class="workshop-list">
+                        <li>Checking balances, viewing transactions and setting up payments.</li>
+                        <li>Using secure login (biometrics, one-time passcodes).</li>
+                        <li>What to do if a phone is lost or fraud is suspected.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Budgeting & Saving with Apps</div>
+                    <div class="workshop-subtitle">
+                        Using popular budgeting tools and built-in bank features to manage money.
+                    </div>
+                    <ul class="workshop-list">
+                        <li>Demonstrate expense-tracking and “pots” or “spaces” features.</li>
+                        <li>Hands-on activity: set up a simple monthly budget in an app or spreadsheet.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Understanding Digital Payments</div>
+                    <ul class="workshop-list">
+                        <li>Contactless cards and mobile wallets (Apple Pay / Google Pay).</li>
+                        <li>Online checkouts, delivery and returns.</li>
+                        <li>“Buy Now, Pay Later” &mdash; risks, interest and how to spot problems.</li>
+                        <li>Role-play: buying train tickets online and entering details securely.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Intro to Investing & Scam Awareness</div>
+                    <ul class="workshop-list">
+                        <li>Differences between savings accounts, ISAs and speculative investments.</li>
+                        <li>Red flags: guaranteed returns, pressure to act quickly, crypto scams and fake platforms.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- EVERYDAY DIGITAL LIFE TAB -->
+        <div id="everyday-digital" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">4. Everyday Digital Life & Communication</div>
+                        <div class="card-subtitle">Helping people stay connected to friends, family, work and community.</div>
+                    </div>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">“Staying in Touch”: Messaging, Video Calls & Group Chats</div>
+                    <ul class="workshop-list">
+                        <li>WhatsApp basics: sending messages, photos, voice notes and locations.</li>
+                        <li>Group chat etiquette and muting notifications.</li>
+                        <li>Making video calls (Zoom, Teams, FaceTime or WhatsApp calls).</li>
+                        <li>Activity: create a temporary group and practise sending different message types.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Digital Forms & Documents</div>
+                    <ul class="workshop-list">
+                        <li>Filling in online forms (job, school, GP and council forms).</li>
+                        <li>Uploading documents or photos from a phone or computer.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Cloud Storage & Photos</div>
+                    <ul class="workshop-list">
+                        <li>Google Drive, iCloud and OneDrive basics.</li>
+                        <li>Backing up photos and sharing safely with family and friends.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAFETY & PRIVACY TAB -->
+        <div id="safety-security" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">5. Safety, Privacy & Critical Thinking</div>
+                        <div class="card-subtitle">Giving participants tools to stay safer and think critically online.</div>
+                    </div>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">“Spot the Scam” Interactive Session</div>
+                    <ul class="workshop-list">
+                        <li>Real examples of phishing emails and text messages.</li>
+                        <li>How to check web addresses and spot fake websites.</li>
+                        <li>Discussing social media scams and fake adverts.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Passwords, Security & Two-Factor Authentication</div>
+                    <ul class="workshop-list">
+                        <li>Using password managers and creating strong passwords.</li>
+                        <li>Turning on 2FA (two-factor authentication) for email and banking.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Privacy on Social Media</div>
+                    <ul class="workshop-list">
+                        <li>Checking privacy settings on Instagram, Facebook and TikTok.</li>
+                        <li>What is visible to employers, schools or strangers.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- WORK & LEARNING TAB -->
+        <div id="work-learning" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">6. Work, Study & Everyday Productivity</div>
+                        <div class="card-subtitle">Supporting job-seekers, learners and people managing everyday admin.</div>
+                    </div>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Online Job Search & CV Tools</div>
+                    <ul class="workshop-list">
+                        <li>Using job sites and setting up alerts.</li>
+                        <li>Creating or updating a CV using online templates.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Online Learning Taster Session</div>
+                    <ul class="workshop-list">
+                        <li>Finding free basic IT, English, maths and hobby courses.</li>
+                        <li>Activity: each participant finds a course and bookmarks or enrols.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">“From Paper to Digital”</div>
+                    <ul class="workshop-list">
+                        <li>Scanning documents using a phone.</li>
+                        <li>Storing and organising important documents safely.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- RETIRED PARTICIPANTS TAB -->
+        <div id="retired-participants" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">7. Special Sessions for Retired Participants</div>
+                        <div class="card-subtitle">Relaxed, interest-led workshops that show the positive side of being online.</div>
+                    </div>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Digital Hobbies Hour</div>
+                    <ul class="workshop-list">
+                        <li>Exploring photo editing apps and simple creative tools.</li>
+                        <li>Discovering podcasts and online radio stations.</li>
+                        <li>YouTube for hobbies (gardening, DIY, documentaries, history talks).</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Online Shopping Safely</div>
+                    <ul class="workshop-list">
+                        <li>Checking reviews, seller ratings and returns policies.</li>
+                        <li>Recognising secure payment pages.</li>
+                    </ul>
+                </div>
+
+                <div class="workshop-section">
+                    <div class="workshop-title">Staying Active & Well with Apps</div>
+                    <ul class="workshop-list">
+                        <li>Simple step-counter and wellbeing apps.</li>
+                        <li>Focusing on gentle physical activity and wellbeing, not pressure.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTACT & PRACTICALITIES TAB -->
+        <div id="contacts" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Contact & Practical Information</div>
+                        <div class="card-subtitle">
+                            For details and enquiries about these digital literacy workshops and collaborations.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-success" style="margin-bottom: 1.5rem;">
+                    <div>
+                        <strong>ℹ️ For details and enquiries contact:</strong><br>
+                        This programme of digital workshops is supported by the Public Engagement Fund at the University of Birmingham.
+                    </div>
+                </div>
+
+                <div class="contact-grid">
+                    <div class="contact-item">
+                        <div class="contact-name">Dr Anandadeep Mandal (PhD)</div>
+                        <div class="contact-role">University of Birmingham</div>
+                        <div class="contact-email">
+                            Email: <a href="mailto:a.mandal@bham.ac.uk">a.mandal@bham.ac.uk</a>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-name">Kerry Rickerby</div>
+                        <div class="contact-role">Community and Public Engagement Officer, University of Birmingham</div>
+                        <div class="contact-email">
+                            Email: <a href="mailto:k.rickerby@bham.ac.uk">k.rickerby@bham.ac.uk</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footnote">
+                    This dashboard is intended as a flexible menu of activity ideas. Individual sessions can be adapted in
+                    length, complexity and language to fit local community needs and prior digital experience.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple Tab Switching Script -->
+    <script>
+        function switchTab(id) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const navTabs = document.querySelectorAll('.nav-tab');
+
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            navTabs.forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const activeTab = document.getElementById(id);
+            if (activeTab) {
+                activeTab.classList.add('active');
+            }
+
+            // Match nav button by onclick attribute
+            navTabs.forEach(btn => {
+                if (btn.getAttribute('onclick') === "switchTab('" + id + "')") {
+                    btn.classList.add('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
